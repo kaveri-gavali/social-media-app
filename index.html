@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -7,43 +6,52 @@
 body{font-family:Arial;background:#f0f2f5;margin:0}
 .header{background:#1877f2;color:white;padding:15px;text-align:center;font-size:22px;font-weight:bold}
 .post{background:white;margin:15px;padding:15px;border-radius:10px;box-shadow:0 1px 5px #ccc}
-input{width:90%;padding:10px;margin:10px;border-radius:20px;border:1px solid #ccc}
-button{background:#1877f2;color:white;border:none;padding:10px 20px;border-radius:20px}
-.like{color:#1877f2;font-weight:bold;cursor:pointer}
+input{width:90%;padding:10px;margin:5px;border-radius:20px;border:1px solid #ccc}
+button{background:#1877f2;color:white;border:none;padding:8px 18px;border-radius:20px;margin:3px}
+.del{background:#ff3b30}
+.like{color:#1877f2;font-weight:bold;cursor:pointer;margin-right:15px}
+img{max-width:100%;border-radius:10px;margin-top:10px}
+.comment{background:#f0f2f5;padding:8px;border-radius:10px;margin-top:5px;font-size:14px}
 </style>
 </head>
 <body>
 <div class="header">My Social App</div>
 <div class="post">
 <input id="postText" placeholder="Kay chalalay? Lih...">
+<br><input type="file" id="postImg" accept="image/*">
 <br><button onclick="addPost()">Post Kara</button>
 </div>
 <div id="feed"></div>
 <script>
-let posts = JSON.parse(localStorage.getItem("myPosts") || '[{"name":"Kaveri","text":"Hi! Mazi pahili post","likes":0}]');
+let posts = JSON.parse(localStorage.getItem("myPosts") || '[{"name":"Kaveri","text":"Hi! Mazi pahili post","likes":0,"img":"","comments":[]}]');
+function save(){localStorage.setItem("myPosts",JSON.stringify(posts));}
 function showPosts(){
 let feed=document.getElementById("feed");
 feed.innerHTML="";
 posts.forEach((p,i)=>{
 let div=document.createElement("div");
 div.className="post";
-div.innerHTML="<b>"+p.name+"</b><br>"+p.text+"<br><br><span class='like' onclick='likePost("+i+",this)'>Like ("+p.likes+")</span>";
+let imgHtml = p.img ? '<img src="'+p.img+'">' : '';
+let cmtHtml = (p.comments||[]).map(c=>'<div class="comment"><b>Tu:</b> '+c+'</div>').join('');
+div.innerHTML="<b>"+p.name+"</b><br>"+p.text+"<br>"+imgHtml+"<br><br><span class='like' onclick='likePost("+i+")'>Like ("+p.likes+")</span><button class='del' onclick='delPost("+i+")'>Delete</button><br><br>"+cmtHtml+"<br><input id='cmt"+i+"' placeholder='Comment lih...'><button onclick='addComment("+i+")'>Comment</button>";
 feed.appendChild(div);
 });
 }
 function addPost(){
 let t=document.getElementById("postText").value;
-if(t==""){alert("Kahi tari lih!");return;}
-posts.unshift({name:"Tu",text:t,likes:0});
-localStorage.setItem("myPosts",JSON.stringify(posts));
-document.getElementById("postText").value="";
-showPosts();
+let file=document.getElementById("postImg").files[0];
+if(t=="" && !file){alert("Kahi tari lih ki photo nivad!");return;}
+if(file){
+let r=new FileReader();
+r.onload=function(e){posts.unshift({name:"Tu",text:t,likes:0,img:e.target.result,comments:[]});save();document.getElementById("postText").value="";document.getElementById("postImg").value="";showPosts();};
+r.readAsDataURL(file);
+}else{
+posts.unshift({name:"Tu",text:t,likes:0,img:"",comments:[]});save();document.getElementById("postText").value="";showPosts();
 }
-function likePost(i,el){
-posts[i].likes++;
-localStorage.setItem("myPosts",JSON.stringify(posts));
-showPosts();
 }
+function likePost(i){posts[i].likes++;save();showPosts();}
+function delPost(i){if(confirm("Delete karu ka?")){posts.splice(i,1);save();showPosts();}}
+function addComment(i){let v=document.getElementById("cmt"+i).value;if(v=="")return;if(!posts[i].comments)posts[i].comments=[];posts[i].comments.push(v);save();showPosts();}
 showPosts();
 </script>
 </body>
