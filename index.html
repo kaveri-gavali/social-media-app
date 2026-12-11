@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -8,7 +9,7 @@ body{font-family:Arial;background:#f0f2f5;margin:0}
 .post{background:white;margin:15px;padding:15px;border-radius:10px;box-shadow:0 1px 5px #ccc}
 input{width:90%;padding:10px;margin:10px;border-radius:20px;border:1px solid #ccc}
 button{background:#1877f2;color:white;border:none;padding:10px 20px;border-radius:20px}
-.like{color:#1877f2;font-weight:bold}
+.like{color:#1877f2;font-weight:bold;cursor:pointer}
 </style>
 </head>
 <body>
@@ -17,23 +18,33 @@ button{background:#1877f2;color:white;border:none;padding:10px 20px;border-radiu
 <input id="postText" placeholder="Kay chalalay? Lih...">
 <br><button onclick="addPost()">Post Kara</button>
 </div>
-<div id="feed">
-<div class="post"><b>Kaveri</b><br>Hi! Mazi pahili post<br><br><span class="like" onclick="like(this)">Like (0)</span></div>
-</div>
+<div id="feed"></div>
 <script>
+let posts = JSON.parse(localStorage.getItem("myPosts") || '[{"name":"Kaveri","text":"Hi! Mazi pahili post","likes":0}]');
+function showPosts(){
+let feed=document.getElementById("feed");
+feed.innerHTML="";
+posts.forEach((p,i)=>{
+let div=document.createElement("div");
+div.className="post";
+div.innerHTML="<b>"+p.name+"</b><br>"+p.text+"<br><br><span class='like' onclick='likePost("+i+",this)'>Like ("+p.likes+")</span>";
+feed.appendChild(div);
+});
+}
 function addPost(){
 let t=document.getElementById("postText").value;
 if(t==""){alert("Kahi tari lih!");return;}
-let div=document.createElement("div");
-div.className="post";
-div.innerHTML="<b>Tu</b><br>"+t+"<br><br><span class='like' onclick='like(this)'>Like (0)</span>";
-document.getElementById("feed").prepend(div);
+posts.unshift({name:"Tu",text:t,likes:0});
+localStorage.setItem("myPosts",JSON.stringify(posts));
 document.getElementById("postText").value="";
+showPosts();
 }
-function like(el){
-let n=parseInt(el.innerText.match(/\d+/)[0])+1;
-el.innerText="Like ("+n+")";
+function likePost(i,el){
+posts[i].likes++;
+localStorage.setItem("myPosts",JSON.stringify(posts));
+showPosts();
 }
+showPosts();
 </script>
 </body>
 </html>
